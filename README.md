@@ -49,6 +49,13 @@ AI идеясы: Студенттің еркін сұранысын (мысал�
 > 1. Router-де SQL жоқ, service-те HTTPException жоқ.
 > 2. Құпиялар тек `.env`-те.
 
+## AI-генерация вопросов (14-сабақ)
+
+- **Endpoint:** `POST /api/ai/generate-questions` (доступ: `teacher`, `admin`; `student` → `403`). Генерирует черновые вопросы по тексту (`50..6000` символов, `count: 1..10`, язык `kk`/`ru`/`en`) и **не сохраняет их в БД** — преподаватель проверяет результат и сохраняет через существующий endpoint вопросов.
+- **Промпт и валидация:** используется `PROMPT_VERSION = "v1"`, пользовательский текст изолируется разделителями `<<< ... >>>`, а ответ LLM строго проверяется Pydantic-схемой `GeneratedQuestions` (включая `0 <= correct_index < len(options)`).
+- **Fallback:** при выключенной/медленной Ollama (`LLMError`) или невалидном JSON (`ValidationError`) endpoint не падает и возвращает `200 OK` с `source: "fallback"`, рабочими rule-based вопросами и полем `warning` (текст пользователя в логи не пишется).
+- **Настройки в `.env`:** `OLLAMA_BASE_URL` (по умолчанию `http://localhost:11434`), `OLLAMA_MODEL` (`llama3.2`), `OLLAMA_TIMEOUT` (`30.0`).
+
 ## Запуск проекта
 
 ### 1. Настройка окружения
@@ -79,5 +86,6 @@ docker compose exec backend pytest
 
 ## Доступ к сервисам
 - Веб-платформа: http://localhost
-- Документация FastAPI Swagger: http://localhost/docs (или http://localhost:8000/api/v1/docs)
+- Документация FastAPI Swagger: http://127.0.0.1:8000/api/docs
+- Keycloak Admin: http://localhost:8080
 - RabbitMQ Management: http://localhost:15672 (guest / guest)
