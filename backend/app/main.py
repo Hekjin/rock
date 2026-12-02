@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 
 from app.core.config import settings
+from app.routers.ai import router as ai_router
 from app.routers.attempts import router as attempts_router
 from app.routers.auth import router as auth_router
 from app.routers.health import router as health_router
@@ -26,3 +27,4 @@ app.include_router(users_router)
 app.include_router(quiz_router)
 app.include_router(questions_router)
 app.include_router(attempts_router)
+app.include_router(ai_router)

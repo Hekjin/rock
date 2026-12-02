@@ -10,7 +10,9 @@ from sqlalchemy.orm import Session
 from app.core.config import settings
 from app.core.database import get_db
 from app.core.security import KeycloakVerifier, identity_from_claims
+from app.llm.client import OllamaClient
 from app.models.user import User
+from app.services.ai_service import AIService
 
 oauth2_scheme = OAuth2AuthorizationCodeBearer(
     authorizationUrl=(
@@ -98,3 +100,13 @@ def require_role(*roles: str) -> Callable[[User], User]:
         return current_user
 
     return role_checker
+
+
+def get_llm_client() -> OllamaClient:
+    return OllamaClient()
+
+
+def get_ai_service(
+    llm: Annotated[OllamaClient, Depends(get_llm_client)],
+) -> AIService:
+    return AIService(llm)

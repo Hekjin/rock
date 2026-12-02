@@ -20,6 +20,10 @@ class Settings(BaseSettings):
     keycloak_realm: str = "quizai"
     keycloak_client_id: str = "quizai-web"
 
+    ollama_base_url: str = "http://localhost:11434"
+    ollama_model: str = "llama3.2"
+    ollama_timeout: float = 30.0
+
     @property
     def keycloak_issuer(self) -> str:
         return f"{self.keycloak_url}/realms/{self.keycloak_realm}"
